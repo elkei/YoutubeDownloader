@@ -9,10 +9,20 @@ struct MenuBarView: View {
             headerSection
             Divider()
 
-            if manager.showSettings {
+            VStack(spacing: 0) {
                 settingsSection
                 Divider()
             }
+            .fixedSize(horizontal: false, vertical: true)
+            .background(
+                GeometryReader { proxy in
+                    Color.clear
+                        .preference(key: SettingsHeightPreferenceKey.self, value: proxy.size.height)
+                }
+            )
+            .frame(height: manager.showSettings ? manager.settingsSectionHeight : 0, alignment: .top)
+            .clipped()
+            .opacity(manager.showSettings ? 1 : 0)
 
             inputSection
             Divider()
@@ -21,6 +31,11 @@ struct MenuBarView: View {
             footerSection
         }
         .frame(width: 360)
+        .onPreferenceChange(SettingsHeightPreferenceKey.self) { height in
+            if height > 0 && abs(height - manager.settingsSectionHeight) > 0.5 {
+                manager.settingsSectionHeight = height
+            }
+        }
         .onAppear {
             manager.checkClipboardIfNeeded()
         }
@@ -49,7 +64,7 @@ struct MenuBarView: View {
             .help("저장 폴더 열기")
 
             Button {
-                withAnimation(.easeInOut(duration: 0.15)) {
+                withAnimation(.easeInOut(duration: 0.22)) {
                     manager.showSettings.toggle()
                 }
             } label: {
@@ -350,7 +365,7 @@ struct MenuBarView: View {
                     .padding(.horizontal, 14)
                     .padding(.bottom, 10)
                 }
-                .frame(maxHeight: 220)
+                .frame(height: min(CGFloat(manager.downloads.count) * 76, 220))
             }
         }
     }
@@ -543,6 +558,16 @@ private struct DownloadRowView: View {
                 .buttonStyle(.borderless)
                 .help("목록에서 제거")
             }
+        }
+    }
+}
+
+private struct SettingsHeightPreferenceKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        let next = nextValue()
+        if next > 0 {
+            value = next
         }
     }
 }

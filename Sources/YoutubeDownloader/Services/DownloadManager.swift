@@ -23,6 +23,7 @@ final class DownloadManager: ObservableObject {
     @Published var engineStatusMessage: String?
     @Published var inputError: String?
     @Published var showSettings: Bool = false
+    @Published var settingsSectionHeight: CGFloat = 158
 
     private var activeProcesses: [UUID: Process] = [:]
     private var cancelledIDs: Set<UUID> = []
